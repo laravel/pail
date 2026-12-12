@@ -93,6 +93,43 @@ test('it includes the authenticated user email in the HTTP origin', function () 
     }
 });
 
+test('it hides deprecation warnings by default', function () {
+    $path = storage_path('pail-tests/'.Str::uuid().'/handler.pail');
+    $file = new File($path);
+    $file->create();
+
+    try {
+        $handler = new Handler($this->app, new Files(dirname($path)), true);
+        $handler->log(new MessageLogged('warning', 'PHP Deprecated: strtoupper(): Passing null to parameter #1 is deprecated', []));
+
+        expect(file_get_contents($path))->toBe('');
+    } finally {
+        FileFacade::deleteDirectory(dirname($path));
+    }
+});
+
+test('it shows deprecation warnings when enabled', function () {
+    $path = storage_path('pail-tests/'.Str::uuid().'/handler.pail');
+    $file = new File($path);
+    $file->create();
+
+    try {
+        $handler = new Handler($this->app, new Files(dirname($path)), true, showDeprecations: true);
+        $handler->log(new MessageLogged('warning', 'PHP Deprecated: strtoupper(): Passing null to parameter #1 is deprecated', []));
+
+        $log = json_decode(
+            file_get_contents($path),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        expect($log['level_name'])->toBe('WARNING')
+            ->and($log['message'])->toContain('Deprecated');
+    } finally {
+        FileFacade::deleteDirectory(dirname($path));
+    }
+});
+
 class UserWithoutEmail extends User
 {
     protected $table = 'clients';

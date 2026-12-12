@@ -29,6 +29,9 @@ class PailServiceProvider extends ServiceProvider
             $app,
             $app->make(Files::class),
             $app->runningInConsole(),
+            // Deprecation warnings are hidden by default; set
+            // PAIL_SHOW_DEPRECATIONS=true to include them.
+            filter_var(Env::get('PAIL_SHOW_DEPRECATIONS', false), FILTER_VALIDATE_BOOLEAN),
         ));
     }
 

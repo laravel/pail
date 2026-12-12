@@ -34,6 +34,7 @@ class Handler
         protected Container $container,
         protected Files $files,
         protected bool $runningInConsole,
+        protected bool $showDeprecations = false,
     ) {
         //
     }
@@ -50,7 +51,8 @@ class Handler
         }
 
         if (
-            $messageLogged->level === LogLevel::WARNING
+            ! $this->showDeprecations
+            && $messageLogged->level === LogLevel::WARNING
             && Str::contains($messageLogged->message, ['deprecated', 'Deprecated', '[\ReturnTypeWillChange]'])
         ) {
             return;
